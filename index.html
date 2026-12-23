@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Merry Christmas</title>
+<style>
+  :root{
+    --bg: #071f18;
+    --bg-2: #0e382b;
+    --gold: #e8c074;
+    --gold-soft: #f1d9a3;
+    --text: #f3ead9;
+    --text-dim: #b9cdc0;
+    color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%; margin:0; overflow: hidden;}
+  body{
+    background: radial-gradient(1200px 800px at 50% 10%, var(--bg-2), var(--bg) 75%);
+    color: var(--text);
+    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    position: relative;
+    touch-action: none;
+  }
+
+  #snow-canvas{
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 4;
+    pointer-events: auto;
+  }
+
+  /* Sound Toggle Button */
+  .sound-btn{
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 10;
+    background: rgba(11, 46, 35, 0.85);
+    border: 1px solid rgba(232, 192, 116, 0.45);
+    color: var(--gold-soft);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  }
+  .sound-btn:active{ transform: scale(0.94); }
+
+  .wrap{
+    position: relative;
+    z-index: 6;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 20px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: none;
+  }
+  .wrap > *{ pointer-events: auto; }
+
+  h1.title{
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(26px, 7vw, 38px);
+    text-align: center;
+    margin: 4px 0 4px;
+    color: var(--gold-soft);
+    letter-spacing: 0.5px;
+    text-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  }
+  .subtitle{
+    text-align:center;
+    color: var(--text-dim);
+    font-size: 13.5px;
+    margin: 0 0 12px;
+    max-width: 340px;
+    line-height: 1.5;
+  }
+
+  /* ---- Ground Scene ---- */
+  .ground-scene{
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    transform-origin: bottom center;
+    z-index: 2;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 20px;
+    pointer-events: none;
+  }
+
+  /* Mobile Responsive Scaling */
+  @media (max-width: 460px) {
+    .ground-scene {
+      transform: translateX(-50%) scale(0.82);
+      gap: 14px;
+      bottom: 20px;
+    }
+    .subtitle {
+      font-size: 13px;
+      max-width: 300px;
+    }
+  }
+  @media (max-width: 360px) {
+    .ground-scene {
+      transform: translateX(-50%) scale(0.72);
+      gap: 12px;
+      bottom: 18px;
+    }
+  }
+
+  .hut{
+    position: relative;
+    width: 245px;
+    height: 210px;
+    filter: drop-shadow(0 16px 20px rgba(0,0,0,0.55));
+  }
+  .hut .roof-area{
+    position: absolute;
+    left: -18px;
+    right: -18px;
+    top: 0;
+    height: 88px;
+  }
+  .hut .roof-svg{
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+  }
+  .hut .walls{
+    position: absolute;
+    left: 8px; right: 8px; top: 84px; bottom: 0;
+    background: linear-gradient(160deg, #b85e3b, #873d22);
+    border-radius: 0 0 10px 10px;
+  }
+  .hut .window{
+    position: absolute;
+    left: 28px; top: 32px;
+    width: 54px; height: 54px;
+    background: radial-gradient(circle at 40% 35%, #fff2c2, #f5bd52);
+    border: 4px solid #2b1a0e;
+    border-radius: 6px;
+    box-shadow: 0 0 24px 6px rgba(255, 215, 120, 0.55);
+  }
+  .hut .window::before, .hut .window::after{
+    content:""; position:absolute; background:#2b1a0e;
+  }
+  .hut .window::before{ left:50%; top:0; bottom:0; width:3px; transform:translateX(-50%); }
+  .hut .window::after{ top:50%; left:0; right:0; height:3px; transform:translateY(-50%); }
+  
+  .hut .door{
+    position: absolute;
+    right: 30px; bottom: 0;
+    width: 54px; height: 88px;
+    background: linear-gradient(180deg, #5c3b25, #3d2515);
+    border-radius: 8px 8px 0 0;
+    border: 3.5px solid #2b1a0e;
+  }
+  .hut .door::after{
+    content:""; position:absolute; right: 9px; top: 50%;
+    width: 6px; height: 6px; border-radius: 50%; background: var(--gold);
+  }
+
+  .sparkle-tree{
+    position: relative;
+    width: 175px;
+    height: 265px;
+    filter: drop-shadow(0 14px 18px rgba(0,0,0,0.45));
+  }
+  .sparkle-tree svg{ width: 100%; height: 100%; display: block; overflow: visible; }
+
+  .bulb{ animation: twinkle 1.4s infinite alternate ease-in-out; }
+  .bulb.b1{ fill: #ff4d4d; filter: drop-shadow(0 0 6px #ff4d4d); animation-delay: 0s; }
+  .bulb.b2{ fill: #ffd700; filter: drop-shadow(0 0 7px #ffd700); animation-delay: 0.35s; }
+  .bulb.b3{ fill: #4dd2ff; filter: drop-shadow(0 0 6px #4dd2ff); animation-delay: 0.7s; }
+  .bulb.b4{ fill: #ff66d9; filter: drop-shadow(0 0 6px #ff66d9); animation-delay: 1.05s; }
+  .star-top{
+    fill: #ffe066;
+    filter: drop-shadow(0 0 10px #ffd700);
+    animation: starPulse 1.2s infinite alternate;
+  }
+  @keyframes twinkle{
+    0% { opacity: 0.35; transform: scale(0.85); }
+    100% { opacity: 1; transform: scale(1.25); }
+  }
+  @keyframes starPulse{
+    0% { opacity: 0.75; }
+    100% { opacity: 1; filter: drop-shadow(0 0 16px #fff2a6); }
+  }
+
+  .tap-hint{
+    font-size: 13.5px;
+    color: var(--gold-soft);
+    text-align: center;
+    margin-top: 4px;
+    animation: bob 1.8s ease-in-out infinite;
+  }
+  @keyframes bob{ 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
+
+  /* ---- Card Modal ---- */
+  .stage{ width:100%; display:none; flex-direction:column; align-items:center; }
+  .stage.active{ display:flex; }
+  .card-panel{
+    background: rgba(11, 46, 35, 0.94);
+    border: 1px solid rgba(232,192,116,0.45);
+    border-radius: 18px;
+    padding: 22px 18px;
+    width: 100%;
+    text-align: center;
+    backdrop-filter: blur(8px);
+    margin-top: 8px;
+    box-shadow: 0 16px 32px rgba(0,0,0,0.6);
+    animation: riseIn .45s ease both;
+  }
+  @keyframes riseIn{ from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:translateY(0)} }
+  .card-panel h2{ font-family:'Playfair Display', serif; color: var(--gold-soft); font-size: 21px; margin: 4px 0 10px; }
+  .card-panel p{ color: var(--text); font-size: 14px; line-height: 1.65; margin: 0 0 10px; }
+  .card-panel .hindi{ color: var(--text-dim); font-size: 13.5px; line-height: 1.65; }
+  .close-btn{
+    margin-top: 14px; background: var(--gold); color: #2a1c0c; border: none;
+    padding: 10px 24px; border-radius: 999px; font-weight: 600; font-size: 14px; cursor: pointer;
+  }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,500&family=Poppins:wght@400;500;600&display=swap">
+</head>
+<body>
+
+<button class="sound-btn" id="soundToggle" title="Toggle Jingle Bells Chime" aria-label="Toggle Sound">🔔</button>
+<canvas id="snow-canvas"></canvas>
+
+<div class="ground-scene">
+  <div class="hut">
+    <div class="roof-area" id="roofEl">
+      <svg class="roof-svg" viewBox="0 0 280 88" preserveAspectRatio="none">
+        <polygon points="140,2 0,82 280,82" fill="#4a2e1b"/>
+        <rect x="0" y="78" width="280" height="10" rx="4" fill="#2b1a0e"/>
+      </svg>
+    </div>
+    <div class="walls">
+      <div class="window"></div>
+      <div class="door" id="doorEl"></div>
+    </div>
+  </div>
+
+  <div class="sparkle-tree">
+    <svg viewBox="0 0 110 165">
+      <rect x="47" y="142" width="16" height="23" rx="2" fill="#5c3a21"/>
+      <polygon points="55,14 22,68 88,68" fill="#175939"/>
+      <polygon points="55,46 14,106 96,106" fill="#1b6e46"/>
+      <polygon points="55,82 6,145 104,145" fill="#1f8252"/>
+      <polygon class="star-top" points="55,2 58,10 67,10 60,15 62,23 55,18 48,23 50,15 43,10 52,10"/>
+      <circle class="bulb b1" cx="46" cy="45" r="3.4"/>
+      <circle class="bulb b2" cx="64" cy="54" r="3.4"/>
+      <circle class="bulb b3" cx="38" cy="78" r="3.7"/>
+      <circle class="bulb b4" cx="56" cy="84" r="3.7"/>
+      <circle class="bulb b1" cx="74" cy="92" r="3.7"/>
+      <circle class="bulb b2" cx="30" cy="116" r="4"/>
+      <circle class="bulb b3" cx="48" cy="122" r="4"/>
+      <circle class="bulb b4" cx="68" cy="118" r="4"/>
+      <circle class="bulb b1" cx="84" cy="132" r="4"/>
+      <circle class="bulb b2" cx="22" cy="136" r="4"/>
+    </svg>
+  </div>
+</div>
+
+<div class="wrap">
+  <h1 class="title">🎄 Merry Christmas 🎄</h1>
+  <p class="subtitle">Chhat aur zameen par barf ka dher dekhein, ungli se snowball banayein, ya gate par tap karein ❄️</p>
+
+  <div class="stage active" id="stage-hint">
+    <div class="tap-hint">↓ Wish aur Jingle Bells ke liye hut ke gate par tap karein ↓</div>
+  </div>
+
+  <div class="stage" id="stage-card">
+    <div class="card-panel">
+      <span style="font-size:32px;">✨🎄✨</span>
+      <h2>Season's Greetings!</h2>
+      <p>Wishing you a Christmas filled with warm moments, joy, and the people you love most.</p>
+      <p class="hindi">आपको और आपके परिवार को क्रिसमस और आने वाले नए साल की ढेर सारी शुभकामनाएँ। खुश रहें, स्वस्थ रहें।</p>
+      <button class="close-btn" id="closeCardBtn">Wapas scene dekhein</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.9.3/confetti.browser.min.js"></script>
+<script>
+(function(){
+  // ---------- Soft Jingle Bells Chime Engine (Web Audio API) ----------
+  let audioCtx = null;
+  let isMuted = false;
+  let isPlayingMelody = false;
+  let melodyTimer = null;
+  const soundBtn = document.getElementById('soundToggle');
+
+  const N = {
+    C5: 523.25,
+    D5: 587.33,
+    E5: 659.25,
+    F5: 698.46,
+    G5: 783.99
+  };
+
+  const jingleMelody = [
+    [N.E5, 1], [N.E5, 1], [N.E5, 2],
+    [N.E5, 1], [N.E5, 1], [N.E5, 2],
+    [N.E5, 1], [N.G5, 1], [N.C5, 1.5], [N.D5, 0.5], [N.E5, 4],
+    [N.F5, 1], [N.F5, 1], [N.F5, 1.5], [N.F5, 0.5],
+    [N.F5, 1], [N.E5, 1], [N.E5, 1], [N.E5, 0.5], [N.E5, 0.5],
+    [N.E5, 1], [N.D5, 1], [N.D5, 1], [N.E5, 1], [N.D5, 2], [N.G5, 2]
+  ];
+
+  function playChimeNote(freq, durSec){
+    if(isMuted || !audioCtx) return;
+    const now = audioCtx.currentTime;
+
+    const osc1 = audioCtx.createOscillator();
+    const osc2 = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    osc1.type = 'sine';
+    osc1.frequency.setValueAtTime(freq, now);
+
+    osc2.type = 'triangle';
+    osc2.frequency.setValueAtTime(freq * 2, now);
+
+    const overtoneGain = audioCtx.createGain();
+    overtoneGain.gain.setValueAtTime(0.15, now);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.14, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + durSec + 0.55);
+
+    osc1.connect(gain);
+    osc2.connect(overtoneGain);
+    overtoneGain.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc1.start(now);
+    osc2.start(now);
+    osc1.stop(now + durSec + 0.6);
+    osc2.stop(now + durSec + 0.6);
+  }
+
+  function startJingleBells(){
+    if(!audioCtx){
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContext();
+    }
+    if(audioCtx.state === 'suspended'){
+      audioCtx.resume();
+    }
+    if(isPlayingMelody || isMuted) return;
+
+    isPlayingMelody = true;
+    let step = 0;
+    const beatMs = 280;
+
+    function nextNote(){
+      if(!isPlayingMelody || isMuted) {
+        isPlayingMelody = false;
+        return;
+      }
+      const [freq, beats] = jingleMelody[step];
+      const durMs = beats * beatMs;
+      playChimeNote(freq, durMs / 1000);
+
+      step = (step + 1) % jingleMelody.length;
+      const extraPause = (step === 0) ? 900 : 0;
+      melodyTimer = setTimeout(nextNote, durMs + extraPause);
+    }
+    nextNote();
+  }
+
+  soundBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    isMuted = !isMuted;
+    soundBtn.textContent = isMuted ? '🔇' : '🔔';
+    if(isMuted){
+      isPlayingMelody = false;
+      clearTimeout(melodyTimer);
+    } else {
+      startJingleBells();
+    }
+  });
+
+  // ---------- Snow & Scene Logic ----------
+  const canvas = document.getElementById('snow-canvas');
+  const ctx = canvas.getContext('2d');
+  let w, h, flakes;
+  const bucketW = 5;
+  let groundH = [];
+  let roofH = [];
+  let roofRect = null;
+  const roofEl = document.getElementById('roofEl');
+  const doorEl = document.getElementById('doorEl');
+
+  let fallingBalls = [];
+  let rollingAway = [];
+  let drag = null;
+
+  function resize(){
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+    const n = Math.ceil(w / bucketW) + 2;
+    if(groundH.length === 0) groundH = Array.from({length:n}, () => 22);
+    updateRoofRect();
+  }
+
+  function updateRoofRect(){
+    if(!roofEl) return;
+    const r = roofEl.getBoundingClientRect();
+    if(r.width > 0) {
+      roofRect = r;
+      const n = Math.max(2, Math.ceil(r.width / bucketW) + 1);
+      if(roofH.length !== n) {
+        const old = roofH;
+        roofH = Array.from({length:n}, (_, i) => old[i] || 2);
+      }
+    }
+  }
+
+  function makeFlakes(){
+    const count = Math.min(280, Math.floor(w / 3.5));
+    flakes = Array.from({length:count}, () => ({
+      x: Math.random()*w,
+      y: Math.random()*h,
+      r: Math.random()*2.5 + 1.1,
+      s: Math.random()*1.5 + 0.8,
+      d: Math.random()*0.7 - 0.35
+    }));
+  }
+
+  function bucketAt(x){
+    return Math.max(0, Math.min(groundH.length - 1, Math.round(x / bucketW)));
+  }
+  function groundYAt(x){
+    return h - groundH[bucketAt(x)];
+  }
+
+  function roofSlopeBaseY(x){
+    if(!roofRect) return 0;
+    const midX = roofRect.left + roofRect.width / 2;
+    const halfW = roofRect.width / 2;
+    const ratio = Math.min(1, Math.abs(x - midX) / halfW);
+    const peakY = roofRect.top + 4;
+    const edgeY = roofRect.bottom - 8;
+    return peakY + ratio * (edgeY - peakY);
+  }
+
+  function roofBucketAt(x){
+    if(!roofRect) return -1;
+    return Math.max(0, Math.min(roofH.length - 1, Math.round((x - roofRect.left) / bucketW)));
+  }
+  function onRoof(x){
+    return roofRect && x >= roofRect.left && x <= roofRect.right;
+  }
+  function roofYAt(x){
+    const bi = roofBucketAt(x);
+    if(bi < 0) return null;
+    return roofSlopeBaseY(x) - roofH[bi];
+  }
+
+  function relaxSnow(arr, maxDiff){
+    for(let pass=0; pass<2; pass++){
+      for(let i=0; i<arr.length-1; i++){
+        const diff = arr[i] - arr[i+1];
+        if(diff > maxDiff){
+          const transfer = (diff - maxDiff) * 0.35;
+          arr[i] -= transfer;
+          arr[i+1] += transfer;
+        } else if(diff < -maxDiff){
+          const transfer = (-diff - maxDiff) * 0.35;
+          arr[i+1] -= transfer;
+          arr[i] += transfer;
+        }
+      }
+    }
+  }
+
+  function smoothMound(arr){
+    const n = arr.length;
+    const sm = new Array(n);
+    for(let i=0;i<n;i++){
+      const a = arr[Math.max(0,i-1)], b = arr[i], c = arr[Math.min(n-1,i+1)];
+      sm[i] = a*0.25 + b*0.5 + c*0.25;
+    }
+    return sm;
+  }
+
+  function drawGroundMound(sm){
+    if(sm.length < 2) return;
+    const pts = sm.map((v,i) => [i*bucketW, h - v]);
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], h + 5);
+    ctx.lineTo(pts[0][0], pts[0][1]);
+    for(let i=0;i<pts.length-1;i++){
+      const [x0,y0]=pts[i], [x1,y1]=pts[i+1];
+      const mx=(x0+x1)/2, my=(y0+y1)/2;
+      ctx.quadraticCurveTo(x0,y0,mx,my);
+    }
+    ctx.lineTo(pts[pts.length-1][0], h + 5);
+    ctx.closePath();
+
+    const maxG = Math.max(80, ...sm);
+    const grad = ctx.createLinearGradient(0, h - maxG, 0, h);
+    grad.addColorStop(0, '#ffffff');
+    grad.addColorStop(1, '#d6e6e4');
+    ctx.fillStyle = grad;
+    ctx.fill();
+  }
+
+  function drawSlopedRoofSnow(sm){
+    if(!roofRect || sm.length < 2) return;
+    const topPts = [];
+    const botPts = [];
+    for(let i=0; i<sm.length; i++){
+      const x = roofRect.left + i * bucketW;
+      const baseY = roofSlopeBaseY(x);
+      topPts.push([x, baseY - sm[i]]);
+      botPts.push([x, baseY + 3]);
+    }
+
+    ctx.beginPath();
+    ctx.moveTo(topPts[0][0], topPts[0][1]);
+    for(let i=0; i<topPts.length-1; i++){
+      const [x0,y0] = topPts[i], [x1,y1] = topPts[i+1];
+      ctx.quadraticCurveTo(x0, y0, (x0+x1)/2, (y0+y1)/2);
+    }
+    ctx.lineTo(topPts[topPts.length-1][0], topPts[topPts.length-1][1]);
+
+    for(let i=botPts.length-1; i>=0; i--){
+      ctx.lineTo(botPts[i][0], botPts[i][1]);
+    }
+    ctx.closePath();
+
+    const grad = ctx.createLinearGradient(0, roofRect.top - 20, 0, roofRect.bottom);
+    grad.addColorStop(0, '#ffffff');
+    grad.addColorStop(1, '#dcebe9');
+    ctx.fillStyle = grad;
+    ctx.fill();
+  }
+
+  function depositSnow(arr, idx, amount, spread){
+    for(let k=-spread;k<=spread;k++){
+      const i = idx+k;
+      if(i>=0 && i<arr.length){
+        const falloff = 1 - Math.abs(k)/(spread+1);
+        arr[i] += amount * falloff;
+      }
+    }
+  }
+
+  function removeSnow(arr, idx, amount, spread){
+    let taken = 0;
+    for(let k=-spread;k<=spread;k++){
+      const i = idx+k;
+      if(i>=0 && i<arr.length && arr[i] > 0){
+        const falloff = 1 - Math.abs(k)/(spread+1);
+        const d = Math.min(arr[i], amount*falloff);
+        arr[i] -= d;
+        taken += d;
+      }
+    }
+    return taken;
+  }
+
+  function drawBall(x, y, r, alpha){
+    if(r <= 0.3) return;
+    ctx.save();
+    if(alpha !== undefined) ctx.globalAlpha = alpha;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI*2);
+    const g = ctx.createRadialGradient(x - r*0.3, y - r*0.3, r*0.1, x, y, r);
+    g.addColorStop(0, '#ffffff');
+    g.addColorStop(1, '#d3e4e8');
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawSnow(now){
+    now = now || performance.now();
+    ctx.clearRect(0,0,w,h);
+
+    if(roofH.length > 2) {
+      relaxSnow(roofH, 1.8);
+      if(roofH[0] > 32) {
+        const spill = roofH[0] - 32;
+        roofH[0] = 32;
+        depositSnow(groundH, bucketAt(roofRect.left - 10), spill * 0.85, 3);
+      }
+      const last = roofH.length - 1;
+      if(roofH[last] > 32) {
+        const spill = roofH[last] - 32;
+        roofH[last] = 32;
+        depositSnow(groundH, bucketAt(roofRect.right + 10), spill * 0.85, 3);
+      }
+    }
+
+    relaxSnow(groundH, 2.8);
+
+    drawGroundMound(smoothMound(groundH));
+    drawSlopedRoofSnow(smoothMound(roofH));
+
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    for(const f of flakes){
+      const roofTarget = onRoof(f.x) ? roofYAt(f.x) : null;
+      const landY = (roofTarget !== null && f.y < roofRect.bottom) ? roofTarget : groundYAt(f.x);
+
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI*2);
+      ctx.fill();
+
+      f.y += f.s;
+      f.x += f.d + Math.sin(now * 0.001 + f.y * 0.02) * 0.3;
+
+      if(f.x > w) f.x = 0;
+      if(f.x < 0) f.x = w;
+
+      if(f.y >= landY){
+        if(roofTarget !== null && landY === roofTarget){
+          const bi = roofBucketAt(f.x);
+          if(bi >= 0) depositSnow(roofH, bi, 1.8, 2);
+        } else {
+          const bi = bucketAt(f.x);
+          if(groundH[bi] < h * 0.75) {
+            depositSnow(groundH, bi, 1.6, 2);
+          }
+        }
+        f.y = -5;
+        f.x = Math.random()*w;
+      }
+    }
+
+    if(drag && drag.r > 0.5) drawBall(drag.x, drag.y, drag.r);
+
+    for(let i = fallingBalls.length - 1; i >= 0; i--){
+      const b = fallingBalls[i];
+      b.vy += 0.9;
+      b.y += b.vy;
+      b.x += b.vx;
+      drawBall(b.x, b.y, b.r);
+      if(b.y >= groundYAt(b.x) - b.r*0.5){
+        depositSnow(groundH, bucketAt(b.x), Math.min(22, b.r*0.75), 4);
+        fallingBalls.splice(i,1);
+      }
+    }
+
+    for(let i = rollingAway.length - 1; i >= 0; i--){
+      const b = rollingAway[i];
+      const t = (now - b.born) / 900;
+      if(t >= 1){ rollingAway.splice(i,1); continue; }
+      b.x += b.vx;
+      b.vx *= 0.95;
+      drawBall(b.x, b.y, b.r * (1 - t), 1 - t*0.3);
+    }
+
+    requestAnimationFrame(drawSnow);
+  }
+
+  resize();
+  makeFlakes();
+  window.addEventListener('resize', () => { resize(); makeFlakes(); });
+  drawSnow();
+
+  // ---------- Gate Click & Snow Drag Interaction ----------
+  function isDoorHit(x, y){
+    const r = doorEl.getBoundingClientRect();
+    return x >= r.left - 8 && x <= r.right + 8 && y >= r.top - 8 && y <= r.bottom + 8;
+  }
+
+  function zoneAt(x,y){
+    if(onRoof(x) && roofRect && y >= roofYAt(x) - 25 && y <= roofRect.bottom + 12){
+      return 'roof';
+    }
+    if(y >= groundYAt(x) - 35){
+      return 'ground';
+    }
+    return null;
+  }
+
+  function startDrag(x, y){
+    const mode = zoneAt(x,y);
+    if(!mode) return false;
+    drag = { mode, x, y, r: 0, lastX: x, lastY: y, vx: 0 };
+    return true;
+  }
+
+  function moveDrag(x, y){
+    if(!drag) return;
+    const dx = x - drag.lastX, dy = y - drag.lastY;
+    const dist = Math.hypot(dx, dy);
+    if(dist > 0.4){
+      const amount = Math.min(3.5, dist * 0.3);
+      let taken = 0;
+      if(drag.mode === 'roof' && roofRect){
+        const bi = roofBucketAt(x);
+        if(bi >= 0) taken = removeSnow(roofH, bi, amount, 3);
+        drag.y = (roofYAt(x) ?? drag.y) - drag.r*0.55 - 2;
+      } else {
+        const bi = bucketAt(x);
+        taken = removeSnow(groundH, bi, amount, 4);
+        drag.y = groundYAt(x) - drag.r*0.55 - 2;
+      }
+      drag.r = Math.min(52, Math.sqrt(drag.r*drag.r + taken*16));
+      drag.vx = dx;
+      drag.x = x;
+      drag.lastX = x;
+      drag.lastY = y;
+    }
+  }
+
+  function endDrag(){
+    if(!drag) return;
+    const d = drag;
+    drag = null;
+    if(d.r < 4) return;
+    if(d.mode === 'roof'){
+      fallingBalls.push({ x: d.x, y: d.y, r: d.r, vx: (d.vx||0) * 0.5, vy: 0 });
+    } else {
+      rollingAway.push({ x: d.x, y: d.y, r: d.r, vx: (d.vx||0) * 1.8, born: performance.now() });
+    }
+  }
+
+  function openWishCard(){
+    startJingleBells();
+    if(window.confetti) {
+      confetti({ particleCount: 75, spread: 80, origin: { y: 0.6 }, colors: ['#e8c074','#c23b3b','#f7ead2'] });
+    }
+    document.getElementById('stage-hint').classList.remove('active');
+    document.getElementById('stage-card').classList.add('active');
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    startJingleBells();
+    if(isDoorHit(e.clientX, e.clientY)){
+      openWishCard();
+      e.preventDefault();
+      return;
+    }
+    if(startDrag(e.clientX, e.clientY)){
+      canvas.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    }
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    canvas.style.cursor = isDoorHit(e.clientX, e.clientY) ? 'pointer' : 'default';
+    if(drag){ moveDrag(e.clientX, e.clientY); e.preventDefault(); }
+  });
+
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  document.getElementById('closeCardBtn').addEventListener('click', () => {
+    document.getElementById('stage-card').classList.remove('active');
+    document.getElementById('stage-hint').classList.add('active');
+  });
+})();
+</script>
+</body>
+</html>
